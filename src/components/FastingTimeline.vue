@@ -10,7 +10,7 @@ import {
   Clock,
   CircleStop
 } from 'lucide-vue-next'
-import { format, parseISO } from 'date-fns'
+import { format, parseISO, differenceInSeconds } from 'date-fns'
 
 const store = useFastingStore()
 
@@ -29,6 +29,12 @@ onUnmounted(() => {
 
 const currentSession = computed(() => store.currentSession)
 
+const elapsedSeconds = computed(() => {
+  if (!store.currentSession) return 0
+  const start = parseISO(store.currentSession.startTime)
+  return Math.max(0, differenceInSeconds(now.value, start))
+})
+
 const formatDuration = (seconds: number) => {
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
@@ -40,11 +46,17 @@ const formatDuration = (seconds: number) => {
   }
 }
 
-const timeDisplay = computed(() => formatDuration(store.elapsedSeconds))
+const timeDisplay = computed(() => formatDuration(elapsedSeconds.value))
+
+const progressPercent = computed(() => {
+  if (!store.currentSession) return 0
+  const target = store.targetSeconds
+  return Math.min(100, (elapsedSeconds.value / target) * 100)
+})
 
 const dashOffset = computed(() => {
   const circumference = 666 // 2 * PI * 106
-  return circumference - (store.progressPercent / 100) * circumference
+  return circumference - (progressPercent.value / 100) * circumference
 })
 
 const fastingStages = [
@@ -55,12 +67,12 @@ const fastingStages = [
 ]
 
 const currentStage = computed(() => {
-  const hours = store.elapsedSeconds / 3600
+  const hours = elapsedSeconds.value / 3600
   return [...fastingStages].reverse().find(s => hours >= s.duration) || fastingStages[0]
 })
 
 const getStageStatus = (stage: typeof fastingStages[0]) => {
-  const hours = store.elapsedSeconds / 3600
+  const hours = elapsedSeconds.value / 3600
   if (hours >= stage.duration) return 'passed'
   if (currentStage.value.name === stage.name) return 'active'
   return 'upcoming'
@@ -108,15 +120,29 @@ const getStageStatus = (stage: typeof fastingStages[0]) => {
         
         <!-- Timer Text Inside Circle -->
         <div class="absolute inset-0 flex flex-col items-center justify-center">
-          <div class="text-slate-400 text-sm font-medium mb-1 flex items-center gap-1.5">
-            <div class="w-2 h-2 rounded-full bg-orange-400"></div>
+          <div class="text-slate-400 text-[10px] font-bold mb-1 flex items-center gap-1.5 uppercase tracking-[0.2em]">
+            <div class="w-1.5 h-1.5 rounded-full bg-orange-400"></div>
             Started at {{ format(parseISO(currentSession!.startTime), 'HH:mm') }}
           </div>
-          <div class="text-5xl font-extrabold text-slate-800 tracking-tighter tabular-nums">
-            {{ timeDisplay.h }}<span class="opacity-50">:</span>{{ timeDisplay.m }}<span class="opacity-50">:</span>{{ timeDisplay.s }}
+          <div class="text-5xl font-black text-slate-800 tracking-tighter tabular-nums">
+            {{ timeDisplay.h }}<span class="opacity-30">:</span>{{ timeDisplay.m }}<span class="opacity-30">:</span>{{ timeDisplay.s }}
           </div>
-          <div class="mt-2 text-orange-500 font-bold text-sm tracking-wide">{{ Math.round(store.progressPercent) }}% COMPLETE</div>
+          <div class="mt-2 flex flex-col items-center gap-0.5">
+            <div class="text-orange-500 font-black text-[11px] tracking-[0.2em] uppercase">{{ Math.round(progressPercent) }}% COMPLETE</div>
+            <div class="text-slate-300 font-bold text-[9px] uppercase tracking-[0.15em]">Goal: {{ currentSession?.targetDuration }}H</div>
+          </div>
         </div>
+      </div>
+
+      <!-- End Session Action -->
+      <div class="flex justify-center -mt-4 mb-6">
+        <button 
+          @click="store.stopFasting"
+          class="group px-8 py-3.5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white font-bold text-[11px] rounded-full shadow-sm border border-red-100 transition-all hover:shadow-lg hover:shadow-red-500/20 flex items-center gap-2.5 uppercase tracking-[0.2em] active:scale-95"
+        >
+          <CircleStop class="w-4 h-4 transition-transform group-hover:rotate-90" />
+          End Fasting Session
+        </button>
       </div>
 
       <!-- Current State Card -->
@@ -165,7 +191,7 @@ const getStageStatus = (stage: typeof fastingStages[0]) => {
       <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-50 relative overflow-hidden">
         <div class="text-[10px] font-bold tracking-wider text-orange-500 mb-5 uppercase">FASTING TIMELINE</div>
 
-        <div class="relative border-l-2 border-slate-100 ml-3 space-y-6 pb-2">
+        <div class="relative border-l-2 border-slate-100 ml-3 space-y-8 pb-2">
           <div 
             v-for="stage in fastingStages" 
             :key="stage.name"
@@ -179,26 +205,18 @@ const getStageStatus = (stage: typeof fastingStages[0]) => {
             <div v-else-if="getStageStatus(stage) === 'passed'" class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-green-400 border-[3px] border-white shadow-sm"></div>
             <div v-else class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-slate-200 border-[3px] border-white shadow-sm"></div>
 
-            <div class="flex items-center justify-between mb-0.5">
+            <div class="flex items-center justify-between mb-1">
               <h4 :class="['text-sm font-bold', getStageStatus(stage) === 'active' ? 'text-orange-600' : 'text-slate-700']">
                 {{ stage.name }}
               </h4>
               <CheckCircle v-if="getStageStatus(stage) === 'passed'" class="w-4 h-4 text-green-500" />
               <span v-if="getStageStatus(stage) === 'active'" class="text-[10px] font-bold text-orange-500 bg-orange-50 px-2 py-0.5 rounded-full uppercase">ACTIVE</span>
             </div>
-            <p class="text-xs text-slate-400">After {{ stage.duration }} hours</p>
+            <p class="text-xs text-slate-500 mb-1 leading-relaxed">{{ stage.description }}</p>
+            <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">After {{ stage.duration }} hours</p>
           </div>
         </div>
       </div>
-
-      <!-- End Session Button -->
-      <button 
-        @click="store.stopFasting"
-        class="w-full py-4 text-slate-400 hover:text-red-500 font-bold text-sm transition-colors flex items-center justify-center gap-2"
-      >
-        <CircleStop class="w-4 h-4" />
-        End Fasting Session
-      </button>
     </template>
   </div>
 </template>

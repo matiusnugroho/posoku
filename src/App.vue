@@ -26,7 +26,7 @@ onMounted(() => {
           <Zap class="text-white w-5 h-5 fill-current" />
         </div>
         <!-- Logo Text -->
-        <span class="font-logo text-2xl tracking-tight text-slate-800">posoku</span>
+        <span class="font-logo text-2xl font-black tracking-tighter text-slate-800 uppercase italic">posoku</span>
       </div>
       <button class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-slate-400 hover:text-slate-600 transition">
         <User class="w-5 h-5" />
@@ -48,7 +48,7 @@ onMounted(() => {
             <Flame class="w-3.5 h-3.5 fill-orange-500" />
             {{ store.streak }} DAY STREAK
           </div>
-          <div v-if="store.isFasting" class="text-xs text-slate-400 font-medium">Goal: <span class="text-slate-700">{{ store.currentFast?.targetDuration }}h</span></div>
+          <div v-if="store.isFasting" class="text-xs text-slate-400 font-bold uppercase tracking-wider">Goal: <span class="text-slate-800">{{ store.currentSession?.targetDuration }}H</span></div>
         </div>
       </div>
 
