@@ -22,9 +22,7 @@ onMounted(() => {
     <header class="flex items-center justify-between px-6 pt-12 pb-4 bg-[#F8FAFC] z-10">
       <div class="flex items-center gap-2">
         <!-- Logo Icon -->
-        <div class="w-8 h-8 bg-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30 transform rotate-3 animate-float">
-          <Zap class="text-white w-5 h-5 fill-current" />
-        </div>
+        <img src="/icon.svg" alt="posoku logo" class="w-10 h-10 object-contain transform rotate-3" />
         <!-- Logo Text -->
         <span class="font-logo text-2xl font-black tracking-tighter text-slate-800 uppercase italic">posoku</span>
       </div>

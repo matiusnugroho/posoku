@@ -8,7 +8,8 @@ import {
   Activity, 
   CheckCircle, 
   Clock,
-  CircleStop
+  CircleStop,
+  Flame
 } from 'lucide-vue-next'
 import { format, parseISO, differenceInSeconds } from 'date-fns'
 
@@ -60,10 +61,12 @@ const dashOffset = computed(() => {
 })
 
 const fastingStages = [
-  { name: 'Blood Sugar Normal', duration: 2, description: 'Blood sugar levels return to normal.' },
-  { name: 'Fat Burning', duration: 10, description: 'Body starts using fat for energy.' },
-  { name: 'Ketosis', duration: 14, description: 'Body enters a state of deep fat burning.' },
-  { name: 'Autophagy', duration: 16, description: 'Cellular cleanup and regeneration begins.' }
+  { name: 'Sugar Burning', duration: 0, description: 'Tubuh masih menggunakan cadangan glukosa/gula sebagai energi utama.' },
+  { name: 'Fat Burning', duration: 12, description: 'Cadangan gula menipis, tubuh mulai beralih membakar lemak untuk energi.' },
+  { name: 'Autophagy & Repair', duration: 16, description: 'Proses pembersihan sel rusak (autofagi) dan perbaikan jaringan tubuh dimulai.' },
+  { name: 'Growth Hormone Boost', duration: 24, description: 'Hormon pertumbuhan meningkat drastis untuk regenerasi otot dan awet muda.' },
+  { name: 'Immune Reset', duration: 48, description: 'Sel imun lama dihancurkan dan diganti dengan sel baru melalui aktivasi stem sel.' },
+  { name: 'Maximum Regeneration', duration: 72, description: 'Manfaat metabolik maksimal tercapai, regenerasi sel imun mencapai puncaknya.' }
 ]
 
 const currentStage = computed(() => {
@@ -119,7 +122,7 @@ const getStageStatus = (stage: typeof fastingStages[0]) => {
         </svg>
         
         <!-- Timer Text Inside Circle -->
-        <div class="absolute inset-0 flex flex-col items-center justify-center">
+        <div class="absolute inset-0 flex flex-col items-center justify-center p-8">
           <div class="text-slate-400 text-[10px] font-bold mb-1 flex items-center gap-1.5 uppercase tracking-[0.2em]">
             <div class="w-1.5 h-1.5 rounded-full bg-orange-400"></div>
             Started at {{ format(parseISO(currentSession!.startTime), 'HH:mm') }}
@@ -128,8 +131,7 @@ const getStageStatus = (stage: typeof fastingStages[0]) => {
             {{ timeDisplay.h }}<span class="opacity-30">:</span>{{ timeDisplay.m }}<span class="opacity-30">:</span>{{ timeDisplay.s }}
           </div>
           <div class="mt-2 flex flex-col items-center gap-0.5">
-            <div class="text-orange-500 font-black text-[11px] tracking-[0.2em] uppercase">{{ Math.round(progressPercent) }}% COMPLETE</div>
-            <div class="text-slate-300 font-bold text-[9px] uppercase tracking-[0.15em]">Goal: {{ currentSession?.targetDuration }}H</div>
+            <div class="text-slate-300 font-bold text-[9px] uppercase tracking-[0.15em]">Goal: {{ currentSession?.targetDuration }}H • {{ Math.round(progressPercent) }}%</div>
           </div>
         </div>
       </div>

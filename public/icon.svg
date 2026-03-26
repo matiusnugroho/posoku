@@ -1,5 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="20" fill="#ea580c"/>
-  <path d="M50 20 L80 50 L50 80 L20 50 Z" fill="white"/>
-  <path d="M50 35 L65 50 L50 65 L35 50 Z" fill="#ea580c"/>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background for PWA Icon -->
+  <rect width="512" height="512" rx="128" fill="white"/>
+  
+  <defs>
+    <!-- Intense Flame Gradient -->
+    <linearGradient id="flame_gradient" x1="256" y1="460" x2="256" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E11D48"/> <!-- Deep Red -->
+      <stop offset="0.5" stop-color="#F97316"/> <!-- Orange -->
+      <stop offset="1" stop-color="#FACC15"/> <!-- Yellow -->
+    </linearGradient>
+    
+    <!-- Oil Drop Gradient -->
+    <linearGradient id="oil_gradient" x1="256" y1="410" x2="256" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FDE047"/>
+      <stop offset="1" stop-color="#EAB308"/>
+    </linearGradient>
+
+    <!-- Subtle Glow -->
+    <filter id="soft_glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Asymmetrical Dynamic Flame Shape -->
+  <!-- Left tongue is lower, middle is high and tilted, right is medium -->
+  <path d="M256 460C140 460 60 380 60 280C60 230 80 190 110 160C120 150 135 120 135 120C135 120 155 160 185 180C185 180 190 60 240 40C290 20 310 140 310 140C340 120 370 100 370 100C370 100 380 140 395 160C435 200 452 240 452 300C452 390 372 460 256 460Z" fill="url(#flame_gradient)" filter="url(#soft_glow)"/>
+
+  <!-- Inner Flame Cutout / Core (Slightly offset for asymmetry) -->
+  <path d="M256 430C210 430 185 390 185 345C185 315 200 290 225 265C235 255 248 220 248 220C248 220 265 250 275 260C305 290 325 320 325 350C325 400 295 430 256 430Z" fill="white" opacity="0.9"/>
+
+  <!-- Oil Drop (Fat Burning Symbol) inside the core -->
+  <path d="M251 410C280 410 300 385 300 355C300 325 251 260 251 260C251 260 202 325 202 355C202 385 222 410 251 410Z" fill="url(#oil_gradient)"/>
+  
+  <!-- Oil Drop Shine -->
+  <path d="M240 330C235 330 230 335 230 345C230 355 235 360 240 360" stroke="white" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
 </svg>

@@ -12,7 +12,10 @@ export default defineConfig(({mode}) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg'],
+        devOptions: {
+          enabled: true
+        },
+        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           name: 'posoku',
           short_name: 'posoku',
@@ -20,6 +23,9 @@ export default defineConfig(({mode}) => {
           theme_color: '#ea580c',
           background_color: '#ffffff',
           display: 'standalone',
+          orientation: 'portrait',
+          scope: '/',
+          start_url: '/',
           icons: [
             {
               src: 'icon.svg',
