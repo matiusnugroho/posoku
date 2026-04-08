@@ -1,18 +1,57 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useFastingStore } from '@/stores/fasting'
 import FastingTimeline from '@/components/FastingTimeline.vue'
 import FastingHistory from '@/components/FastingHistory.vue'
 import FastingCharts from '@/components/FastingCharts.vue'
 import FastingPlans from '@/components/FastingPlans.vue'
 import FastingForm from '@/components/FastingForm.vue'
-import { Clock, History, Zap, BarChart3, ListChecks, User, Flame } from 'lucide-vue-next'
+import { Clock, History, Zap, BarChart3, ListChecks, User, Flame, Smartphone, LogOut } from 'lucide-vue-next'
 
 const store = useFastingStore()
 const activeTab = ref('tracker')
+const showUserDropdown = ref(false)
+const deferredPrompt = ref<any>(null)
+const isInstalled = ref(false)
+
+// Catch the install prompt as early as possible
+const handleBeforeInstallPrompt = (e: Event) => {
+  e.preventDefault()
+  deferredPrompt.value = e
+}
+
+const handleAppInstalled = () => {
+  deferredPrompt.value = null
+  isInstalled.value = true
+}
+
+window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+window.addEventListener('appinstalled', handleAppInstalled)
+
+const installPWA = async () => {
+  if (!deferredPrompt.value) return
+  
+  deferredPrompt.value.prompt()
+  const { outcome } = await deferredPrompt.value.userChoice
+  
+  if (outcome === 'accepted') {
+    deferredPrompt.value = null
+  }
+  showUserDropdown.value = false
+}
 
 onMounted(() => {
   store.loadFromLocalStorage()
+  
+  // Check if already installed
+  if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone) {
+    isInstalled.value = true
+  }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+  window.removeEventListener('appinstalled', handleAppInstalled)
 })
 </script>
 
@@ -26,9 +65,56 @@ onMounted(() => {
         <!-- Logo Text -->
         <span class="font-logo text-2xl font-black tracking-tighter text-slate-800 uppercase italic">posoku</span>
       </div>
-      <button class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-slate-400 hover:text-slate-600 transition">
-        <User class="w-5 h-5" />
-      </button>
+      <div class="relative">
+        <button 
+          @click="showUserDropdown = !showUserDropdown"
+          class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-slate-400 hover:text-slate-600 transition active:scale-95"
+        >
+          <User class="w-5 h-5" />
+        </button>
+
+        <!-- User Dropdown Menu -->
+        <div 
+          v-if="showUserDropdown"
+          class="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-[100] animate-in fade-in zoom-in duration-200"
+        >
+          <!-- Install Option Logic -->
+          <div v-if="deferredPrompt" class="px-2 pb-2 mb-2 border-b border-slate-50">
+            <button 
+              @click="installPWA"
+              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-100 transition group"
+            >
+              <div class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition">
+                <Smartphone class="w-4 h-4" />
+              </div>
+              <div class="flex flex-col items-start translate-y-[-1px]">
+                <span class="text-xs font-bold leading-tight">Install posoku</span>
+                <span class="text-[9px] opacity-70 leading-tight">Get the full experience</span>
+              </div>
+            </button>
+          </div>
+          
+          <!-- Already Installed Status -->
+          <div v-else-if="isInstalled" class="px-4 py-2 mb-2 border-b border-slate-50 flex items-center gap-2">
+            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+            <span class="text-[10px] text-green-600 font-bold uppercase tracking-wider">Aplikasi Terinstal</span>
+          </div>
+
+          <!-- Help Text if not ready yet -->
+          <div v-else class="px-4 py-2 mb-2 border-b border-slate-50">
+             <span class="text-[9px] text-slate-400 italic leading-tight block">Gunakan menu browser "Install App" jika ingin menginstal</span>
+          </div>
+
+          <button class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 transition text-slate-600 text-sm">
+            <User class="w-4 h-4" />
+            Profile Settings
+          </button>
+          <button class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 transition text-slate-600 text-sm">
+            <LogOut class="w-4 h-4" />
+            Sign Out
+          </button>
+        </div>
+      </div>
     </header>
 
     <!-- Main Content -->
