@@ -15,7 +15,7 @@ export default defineConfig(({mode}) => {
         devOptions: {
           enabled: true
         },
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'screenshot-mobile.png', 'screenshot-desktop.png'],
         manifest: {
           name: 'posoku',
           short_name: 'posoku',
@@ -28,22 +28,38 @@ export default defineConfig(({mode}) => {
           start_url: '/',
           icons: [
             {
-              src: 'icon.svg',
-              sizes: '192x192',
-              type: 'image/svg+xml',
+              src: 'pwa-192x192.png',
+              sizes: '1024x1024',
+              type: 'image/png',
               purpose: 'any'
             },
             {
-              src: 'icon.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
+              src: 'pwa-512x512.png',
+              sizes: '1024x1024',
+              type: 'image/png',
               purpose: 'any'
             },
             {
-              src: 'icon.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
+              src: 'maskable-icon-512x512.png',
+              sizes: '1024x1024',
+              type: 'image/png',
               purpose: 'maskable'
+            }
+          ],
+          screenshots: [
+            {
+              src: 'screenshot-mobile.png',
+              sizes: '1080x1920',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'Tracker View'
+            },
+            {
+              src: 'screenshot-desktop.png',
+              sizes: '1280x800',
+              type: 'image/png',
+              form_factor: 'wide',
+              label: 'Dashboard View'
             }
           ]
         }
